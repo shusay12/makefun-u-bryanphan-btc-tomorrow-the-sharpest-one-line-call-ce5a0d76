@@ -17,6 +17,34 @@ import { dirname } from "node:path";
 const ENTRY =
   "BTC closes Friday at $52,750, holding above $51,000 as the 401(k) crypto-access rule unleashes fresh spot ETF inflows.";
 
+// The gate (from the kit's RULES.txt): /output/entry.txt must be UTF-8
+// text of 1 to 160 characters, not only whitespace, one sentence. The
+// guard below enforces the same gate locally before anything is written,
+// so a bad call fails loudly instead of silently producing an invalid entry.
+const MIN_CHARS = 1;
+const MAX_CHARS = 160;
+
+function writeEntry(text: string, outputPath: string): void {
+  const chars = [...text].length;
+  if (chars < MIN_CHARS || chars > MAX_CHARS) {
+    throw new Error(
+      `entry is ${chars} chars, outside the gate of ${MIN_CHARS}-${MAX_CHARS}`,
+    );
+  }
+  if (text.trim().length === 0) {
+    throw new Error("entry must not be only whitespace");
+  }
+  if (/[\r\n]/.test(text)) {
+    throw new Error("entry must be a single line");
+  }
+  // One sentence: exactly one sentence-terminating period at the end.
+  const periods = (text.match(/\./g) ?? []).length;
+  if (periods !== 1 || !text.endsWith(".")) {
+    throw new Error("entry must be a single sentence ending with a period");
+  }
+  mkdirSync(dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, text, "utf8");
+}
+
 const outputPath = process.env.OUTPUT_PATH ?? "/output/entry.txt";
-mkdirSync(dirname(outputPath), { recursive: true });
-writeFileSync(outputPath, ENTRY, "utf8");
+writeEntry(ENTRY, outputPath);
