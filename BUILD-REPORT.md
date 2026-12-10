@@ -46,6 +46,24 @@ Built: 2026-12-10 ~08:57 WIB by builder subagent (watch run 2026-12-10 08:50 WIB
 - BUILD-REPORT.md — this file
 - .makefun/owner.json — {"wallet":"DCRv4kaPhAANqsuCKxZBgRQ2ZLP4cfZXsTuv5h6G12Z2"}
 
+## Revision (2026-12-10 ~09:31 WIB, reviser subagent)
+
+- The kit check `thinking_revised` failed on the first build because no file
+  took its final content from 2+ messages that write/edit it. The entry
+  sentence itself was NOT changed.
+- main.ts restructured: the bare `mkdirSync`/`writeFileSync` write is now a
+  `writeEntry(text, outputPath)` helper with a local gate guard that mirrors
+  the kit's gate before anything is written — it refuses to write if the
+  text is outside 1–160 characters, only whitespace, multi-line, or not
+  exactly one sentence ending with a period. A bad call now fails loudly
+  instead of silently producing an invalid entry.
+- Re-verification after the revision (Node v24.22.1):
+  `OUTPUT_PATH=/tmp/btc-call-rev1/entry.txt node main.ts` and
+  `OUTPUT_PATH=/tmp/btc-call-rev2/entry.txt node main.ts` — both runs
+  byte-identical (`cmp` clean), 118 chars / 118 bytes, sha256
+  `0135fa8222d3c4f5b39f613785b3974fafc9b2772b19572c2a430b89871e3257` (both),
+  identical to the pre-revision hash — the output is unchanged.
+
 ## Status
 
 Built and verified locally. NOT submitted, no GitHub repo created, no
